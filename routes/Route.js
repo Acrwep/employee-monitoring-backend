@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const MonitoringController = require("../controller/MonitoringController");
 const DashboardController = require("../controller/DashboardController");
+const DeviceHealthController = require("../controller/DeviceHealthController");
+const { authenticateJwt } = require("../middleware/authMiddleware");
 const {
   uploadRecording,
   uploadScreenshot,
@@ -62,5 +64,21 @@ router.post("/whatsapp-call-logs", MonitoringController.getWhatsappCallLogs);
 
 router.get("/users", MonitoringController.getUsers);
 router.post("/assign-manager", MonitoringController.assignManager);
+
+// Device Health Routes (JWT authenticated)
+router.post(
+  "/device-health/refresh-token",
+  DeviceHealthController.refreshToken,
+);
+router.post(
+  "/device-health/heartbeat",
+  authenticateJwt,
+  DeviceHealthController.recordHeartbeat,
+);
+router.get(
+  "/device-health/status",
+  authenticateJwt,
+  DeviceHealthController.getDeviceHealthStatus,
+);
 
 module.exports = router;
